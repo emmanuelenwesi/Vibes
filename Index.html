@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Couples: Would You Rather?</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #ec4899;
+            --secondary: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: '-apple-system', BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin: 0 0 5px 0;
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.3);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Category Filter Pills */
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-btn {
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid #334155;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(236, 72, 153, 0.4);
+        }
+
+        /* Game Card */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px 24px;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid #334155;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 15px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: bold;
+            color: var(--secondary);
+            background: rgba(59, 130, 246, 0.1);
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            line-height: 1.5;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+
+        /* Score & Turn Tracking */
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .player-score {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .player-score.active-turn {
+            border-color: var(--secondary);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+        }
+
+        .player-name {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .score-val {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .score-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .score-btn {
+            background: #334155;
+            border: none;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* Action Buttons */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--primary), #db2777);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Would You Rather?</h1>
+        <p class="subtitle">Couples Edition</p>
+    </header>
+
+    <!-- Category Selector -->
+    <div class="categories" id="category-container">
+        <button class="category-btn active" onclick="filterCategory('all')">All 🔥</button>
+        <button class="category-btn" onclick="filterCategory('Dirty')">Dirty 🔞</button>
+        <button class="category-btn" onclick="filterCategory('Funny')">Funny 😂</button>
+        <button class="category-btn" onclick="filterCategory('Love')">Love ❤️</button>
+        <button class="category-btn" onclick="filterCategory('Money')">Money 💰</button>
+        <button class="category-btn" onclick="filterCategory('Life')">Life 🌱</button>
+    </div>
+
+    <!-- Main Question Card -->
+    <div class="card">
+        <span class="card-tag" id="question-category">Category</span>
+        <div class="question-text" id="question-display">Loading game...</div>
+    </div>
+
+    <!-- Interactive Turn & Score Tracker -->
+    <div class="scoreboard">
+        <div class="player-score active-turn" id="p1-card">
+            <div class="player-name" id="p1-label">Player 1 Turn</div>
+            <div class="score-val" id="p1-score">0</div>
+            <div class="score-controls">
+                <button class="score-btn" onclick="adjustScore(1, -1)">-</button>
+                <button class="score-btn" onclick="adjustScore(1, 1)">+</button>
+            </div>
+        </div>
+        <div class="player-score" id="p2-card">
+            <div class="player-name" id="p2-label">Player 2</div>
+            <div class="score-val" id="p2-score">0</div>
+            <div class="score-controls">
+                <button class="score-btn" onclick="adjustScore(2, -1)">-</button>
+                <button class="score-btn" onclick="adjustScore(2, 1)">+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next Button -->
+    <div class="actions">
+        <button class="btn btn-next" onclick="nextQuestion()">Next Question ✨</button>
+    </div>
+</div>
+
+<script>
+    // Master Question Pool (Your inputs + added bonuses)
+    const questions = [
+        // --- DIRTY ---
+        { cat: "Dirty", text: "Would you rather never receive oral again or never smoke weed again?" },
+        { cat: "Dirty", text: "Would you rather send nudes to your boss or to your parents?" },
+        { cat: "Dirty", text: "Would you rather sneeze every time you orgasm, or orgasm every time you sneeze?" },
+        { cat: "Dirty", text: "Would you rather spit or swallow?" },
+        { cat: "Dirty", text: "Would you rather only be able to be on the bottom during sex, or only on the top?" },
+        { cat: "Dirty", text: "Would you rather be cheated on by a partner, or cheat on a partner?" },
+        { cat: "Dirty", text: "Would you would rather get spanked or do the spanking?" },
+        { cat: "Dirty", text: "Would you rather never wear underwear again or never wear socks again?" },
+        { cat: "Dirty", text: "Would you rather walk in on your parents having sex or have your parents walk in on you having sex?" },
+        { cat: "Dirty", text: "Would you rather have sex with the lights completely on in front of a mirror, or completely in the pitch black dark?" },
+        { cat: "Dirty", text: "Would you rather give up dirty talk forever or give up foreplay forever?" },
+        
+        // --- FUNNY ---
+        { cat: "Funny", text: "Would you rather wear sweatpants for the rest of your life (including funerals and weddings) or have to wear sequins to everything?" },
+        { cat: "Funny", text: "Would you rather have every meal you eat for the rest of your life be a little too spicy, or a little too sweet?" },
+        { cat: "Funny", text: "Would you rather be able to speak and understand every language in the world or know how to talk to animals?" },
+        { cat: "Funny", text: "Would you rather have to eat food with moldy jam on it once a day, or never eat a meal with me again?" },
+        { cat: "Funny", text: "Would you rather not shower for a week or not brush your teeth for a week?" },
+        { cat: "Funny", text: "Would you rather be able to see your own future or be able to see everyone else’s future, but not your own?" },
+        { cat: "Funny", text: "Would you rather burp butterflies or fart glitter?" },
+        { cat: "Funny", text: "Would you rather always have a bad case of the hiccups or always feel like you have to sneeze but can't?" },
+
+        // --- LOVE ---
+        { cat: "Love", text: "Would you rather go back in time so you could know me longer, or spend more time with me now?" },
+        { cat: "Love", text: "Would you rather hold my hand for four hours straight every day or never hold it again?" },
+        { cat: "Love", text: "Would you rather get flowers every week or diamonds every two years?" },
+        { cat: "Love", text: "Would you rather marry someone who had a pet boa constrictor who lived in a flimsy cage or someone who hated dogs and who wouldn't let you have one?" },
+        { cat: "Love", text: "Would you rather get a good morning text or a good night text?" },
+        { cat: "Love", text: "Would you rather support your partner’s dream of becoming an influencer, or have your partner be out of work?" },
+        { cat: "Love", text: "Would you rather Instagram Live all our arguments, or never use the Internet again?" },
+        { cat: "Love", text: "Would you rather marry someone who never organized the dishwasher the way you liked it or never marry at all?" },
+        { cat: "Love", text: "Would you rather know everything about my past or have my past remain a total mystery to you?" },
+
+        // --- MONEY ---
+        { cat: "Money", text: "Would you rather change jobs every few years or keep one job for the rest of your life?" },
+        { cat: "Money", text: "Would you rather be famous, or rich?" },
+        { cat: "Money", text: "Would you rather make a huge salary but have to give everything above minimum wage to charity, or have a mid-range salary and be able to spend it on whatever you want?" },
+        { cat: "Money", text: "Would you rather have a ton of debt but a really high salary, or no debt but a lower salary?" },
+        { cat: "Money", text: "Would you rather have a job you love with a low lifetime earning potential, or a job you hate but makes a lot?" },
+        { cat: "Money", text: "Would you rather win $50,000 for yourself or $500,000 for a charity of your choice?" },
+
+        // --- LIFE ---
+        { cat: "Life", text: "Would you rather only be able to cry in front of other people, or only be able to cry alone?" },
+        { cat: "Life", text: "Would you rather have no emotions or be able to deeply feel every little thing?" },
+        { cat: "Life", text: "Would you rather lose your most cherished memory, or know that you’d already had your happiest moment in life?" },
+        { cat: "Life", text: "Would you rather be 45 minutes early to every appointment or 45 minutes late?" },
+        { cat: "Life", text: "Would you rather raise your child to be moderately religious, but in a religion you don’t practice, or intensely religious, but in your chosen religion?" },
+        { cat: "Life", text: "Would you rather eat out for every meal or have to cook every meal?" },
+        { cat: "Life", text: "Would you rather only be able to have one child, or have to have seven?" },
+        { cat: "Life", text: "Would you rather know how you're going to die or know how I'm going to die?" }
+    ];
+
+    let currentPool = [...questions];
+    let scores = { 1: 0, 2: 0 };
+    let currentTurn = 1;
+
+    function filterCategory(category) {
+        // Toggle Active Button Styling
+        const buttons = document.querySelectorAll('.category-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Filter Questions
+        if (category === 'all') {
+            currentPool = [...questions];
+        } else {
+            currentPool = questions.filter(q => q.cat === category);
+        }
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        if (currentPool.length === 0) {
+            document.getElementById('question-display').innerText = "You've gone through all the questions in this category! Choose another or reset.";
+            return;
+        }
+
+        // Grab random question
+        const randomIndex = Math.floor(Math.random() * currentPool.length);
+        const question = currentPool[randomIndex];
+
+        // Update Display
+        document.getElementById('question-display').innerText = question.text;
+        document.getElementById('question-category').innerText = question.cat;
+
+        // Advance turn indicator
+        currentTurn = currentTurn === 1 ? 2 : 1;
+        if (currentTurn === 1) {
+            document.getElementById('p1-card').classList.add('active-turn');
+            document.getElementById('p2-card').classList.remove('active-turn');
+            document.getElementById('p1-label').innerText = "Your Turn 🕺";
+            document.getElementById('p2-label').innerText = "Her Turn";
+        } else {
+            document.getElementById('p2-card').classList.add('active-turn');
+            document.getElementById('p1-card').classList.remove('active-turn');
+            document.getElementById('p2-label').innerText = "Her Turn 💃";
+            document.getElementById('p1-label').innerText = "Your Turn";
+        }
+    }
+
+    function adjustScore(player, amount) {
+        scores[player] += amount;
+        if(scores[player] < 0) scores[player] = 0; // Prevent negative scoring
+        document.getElementById(`p${player}-score`).innerText = scores[player];
+    }
+
+    // Initialize Game
+    nextQuestion();
+</script>
+
+</body>
+</html>
